@@ -144,7 +144,10 @@
     "top_picks_min_imdb_votes": 5000,
     "_picks_new_note": "The first picks_new_first Top Picks are always new: released, or with a new season, in the last picks_new_months months (best matches first).",
     "picks_new_first": 6,
-    "picks_new_months": 6
+    "picks_new_months": 6,
+    "_new_season_note": "A show you liked or marked watched with a new season in the last new_season_days days (from the premiere) goes to the front of Top Picks with a New season label, up to new_season_max.",
+    "new_season_days": 14,
+    "new_season_max": 3
   },
   "ranking": {
     "imdb_min_votes_movie": 5000,

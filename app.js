@@ -300,15 +300,34 @@
      new season) in the last 6 months move into the first 6 spots (config.json row_tilt
      picks_new_first, picks_new_months). Everything else keeps its order after them. Too few new
      titles (say, one service picked): the rest are filled as usual. */
+  /* New seasons first: a show you liked or marked watched whose new season premiered in the last
+     2 weeks (counted from the premiere date, config.json row_tilt new_season_days) goes to the
+     front of Top Picks, newest premiere first, up to 3 (new_season_max), with a "New season" label.
+     Rotation doesn't move them. It ends early if you mark it watched after the premiere. */
+  let newSeasonIds = new Set();
+  function newSeasons() {
+    const tilt = feed.row_tilt || {};
+    const days = tilt.new_season_days ?? 14, max = tilt.new_season_max ?? 3;
+    const now = new Date().toISOString().slice(0, 10);
+    const from = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+    return Object.values(feed.titles)
+      .filter((t) => t.type === "tv" && t.latest_air && t.latest_air !== t.release && t.latest_air >= from && t.latest_air <= now
+        && (thumbs[t.id]?.v > 0 || watched[t.id]) && visible(t))
+      .sort((a, b) => b.latest_air.localeCompare(a.latest_air))
+      .slice(0, max);
+  }
   function newFirst(list) {
+    const seasons = newSeasons();
+    newSeasonIds = new Set(seasons.map((t) => t.id));
+    list = list.filter((t) => !newSeasonIds.has(t.id));
     const tilt = feed.row_tilt || {};
     const lead = tilt.picks_new_first ?? 6, months = tilt.picks_new_months ?? 6;
     const from = new Date(Date.now() - months * 30.44 * 86400000).toISOString().slice(0, 10);
     const now = new Date().toISOString().slice(0, 10);
     const isNew = (t) => { const d = t.type === "tv" ? t.latest_air || t.release : t.release; return d && d >= from && d <= now; };
-    const front = list.filter((t) => isNew(t) && !genreSunk(t)).slice(0, lead);
+    const front = list.filter((t) => isNew(t) && !genreSunk(t)).slice(0, Math.max(0, lead - seasons.length));
     const picked = new Set(front.map((t) => t.id));
-    return [...front, ...list.filter((t) => !picked.has(t.id))];
+    return [...seasons, ...front, ...list.filter((t) => !picked.has(t.id))];
   }
 
   /* "Because you liked…" row, right below Your library. Similar titles (TMDB's recommendations
@@ -560,7 +579,7 @@
       <button class="card ${showSeen ? "is-watched" : ""} ${away ? "is-away" : ""}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}">
         <div class="poster">
           ${t.poster ? `<img loading="${def.eager ? "eager" : "lazy"}" src="${IMG}w342${esc(t.poster)}" alt="" onload="this.classList.add('in')">` : `<div class="no-img">${esc(t.title)}</div>`}
-          ${def.rank ? `<span class="rank">#${t._rank}</span>` : ""}
+          ${def.rank ? `<span class="rank">#${t._rank}</span>` : def.key === "picks" && newSeasonIds.has(t.id) ? `<span class="new-season">New season</span>` : ""}
           <span class="marks">${marksHtml(t, def.key, def.plain)}</span>
           ${away ? `<span class="away-note">No longer available</span>` : ""}
           ${svc ? `<span class="badge" style="background:${esc(svc.color)}">${esc(svc.name)}</span>` : ""}
@@ -1088,6 +1107,7 @@
       const rank = picks.findIndex((x) => x.id === t.id) + 1;
       const shown = feed.row_length || 20;
       lead = rank <= shown ? `#${rank} in your Top Picks` : `#${rank} of ${picks.length} in your Top Picks (below the ${shown} shown)`;
+      if (newSeasonIds.has(t.id)) lead = `#${rank} in your Top Picks: a new season of a show you ${thumbs[t.id]?.v > 0 ? "liked" : "watched"} came out ${fmtDate(t.latest_air)}, so it's at the front for 2 weeks. Its match score of ${match} comes`;
       if (gemIds.has(t.id)) lead = `A hidden gem, mixed into your Top Picks at #${rank}: critics and audiences rate it very highly, but it isn't widely watched yet. Its match score of ${match} comes`;
     }
 
@@ -1820,6 +1840,7 @@
         <p>Once you've liked or saved a title, a row right below Your library shows similar shows and movies (from TMDB), best matches for you first, with newer titles leading. It's about one title at a time: your likes first ("Because you liked…"), newest first, then titles on your watchlist ("More like…"). It moves on to the next one the first time you open the app each day. If none has enough similar titles yet, the row is "Based on your favorites" and mixes them together. Titles you've liked, watched or marked Not for me are left out, and watched titles only count when you've liked them.</p>`],
       ["Genre picks and hidden gems", `
         <p><b>Genre rows</b> like "Crime picks for you" come from genres you 👍 in <b>Genres</b> (or, without any, from titles you've liked), ordered by your match score like Top Picks. You get one or two, different genres each day. Very broad genres like Drama are skipped when you like others.</p>
+        <p><b>New seasons:</b> when a show you liked or marked watched gets a new season, it goes to the front of Top Picks with a "New season" label for 2 weeks after the premiere (up to 3 shows, newest first). Marking it watched ends that early.</p>
         <p><b>Hidden gems:</b> the 10th spot in Top Picks (and every 10th from #30 in "See all") holds a title critics and audiences rate very highly that isn't trending or widely watched, to mix things up. Never from a genre you 👎. Once you've seen one for a couple of days, another takes its place.</p>`],
       ["Keeping rows fresh", `
         <p>Titles you keep scrolling past make room for others. Each row keeps its own count (and "Because you liked…" keeps one for each title it's about): from the 3rd day you see a title in a row, it moves 5 places down that row each day, so the first few titles change every couple of days. It only moves in rows where you've seen it, so each row keeps its own ranking until you look at it. After 2 weeks out of sight in that row, it's back in its usual spot. Every title moves along, including ones you've liked or saved (they're always in Your library). Your library and the Netflix Top 10 aren't affected.</p>`],

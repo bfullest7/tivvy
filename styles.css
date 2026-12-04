@@ -147,6 +147,12 @@ h1 .logo { width: 28px; height: 27px; margin-right: 10px; vertical-align: -3.5px
   position: absolute; left: 0; top: 0; padding: 3px 8px 4px; border-bottom-right-radius: 8px;
   background: rgba(0,0,0,.75); font-weight: 800; font-size: 14px;
 }
+/* "New season" label: top-left of a Top Picks poster (a show you liked or watched has a new season) */
+.new-season {
+  position: absolute; left: 6px; top: 6px; padding: 3px 7px; border-radius: 5px;
+  background: rgba(0,0,0,.75); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .01em;
+  box-shadow: 0 1px 4px rgba(0,0,0,.4);
+}
 .marks { position: absolute; right: 6px; top: 6px; display: flex; gap: 4px; }
 .mark { font-size: 13px; background: rgba(0,0,0,.7); border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; }
 /* Watched titles aren't dimmed (the ✓ circle marks them): dimming means "no longer available" */
