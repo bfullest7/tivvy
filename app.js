@@ -569,10 +569,19 @@
     ].join("");
   }
 
+  /* Which of your services a poster's badge shows. Since Disney+ and Hulu merged apps (Dec 2026),
+     most Hulu titles are also listed under Disney+; with both picked, they show Hulu, where they
+     come from (and where standalone Hulu subscribers watch). With only one picked, it's that one. */
+  const BADGE_PREFER = [["hulu", "disney"]]; // [preferred, over]
+  function badgeService(services, mine) {
+    const have = services.filter((s) => mine.includes(s));
+    for (const [pref, over] of BADGE_PREFER) if (have.includes(pref) && have.includes(over)) return pref;
+    return have[0];
+  }
   function cardHtml(t, def) {
     const away = isAway(t); // left your services: dimmed, with a note in the middle and the badge of the service it was on
     const was = away && savedServices(t.id);
-    const svcKey = away ? was.find((s) => myServices.includes(s)) || was[0] : def.forceService || t.services.find((s) => activeServices().includes(s)) || t.services.find((s) => myServices.includes(s));
+    const svcKey = away ? was.find((s) => myServices.includes(s)) || was[0] : def.forceService || badgeService(t.services, activeServices()) || badgeService(t.services, myServices);
     const showSeen = isWatched(t) && !def.plain; // the Watched tab doesn't badge every poster
     const svc = svcKey && svcInfo(svcKey);
     return `
@@ -986,7 +995,7 @@
       const r = recency(t).why;
       const monthYear = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { month: "short", year: "numeric" });
       if (r === "arrival") {
-        const svc = svcInfo(t.services.find((x) => activeServices().includes(x)) || t.services[0]);
+        const svc = svcInfo(badgeService(t.services, activeServices()) || t.services[0]);
         const season = t.type === "tv" && t.latest_air === t.new_date && t.release !== t.new_date;
         return `${season ? "a new season" : "being new"}${svc ? ` on ${svc.name}` : ""} (${fmtDate(t.new_date)})`;
       }
