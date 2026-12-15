@@ -6,21 +6,6 @@
  "overlap_since": {},
  "history": [
   {
-   "date": "2026-12-07",
-   "counts": {
-    "prime": 1225,
-    "appletv": 292,
-    "hulu": 845,
-    "disney": 1015,
-    "netflix": 1307,
-    "starz": 468,
-    "tubi": 1221,
-    "peacock": 648,
-    "paramount": 732,
-    "hbomax": 791
-   }
-  },
-  {
    "date": "2026-12-08",
    "counts": {
     "prime": 1225,
@@ -106,6 +91,21 @@
     "starz": 468,
     "tubi": 1236,
     "peacock": 659,
+    "paramount": 681,
+    "hbomax": 796
+   }
+  },
+  {
+   "date": "2026-12-15",
+   "counts": {
+    "prime": 1261,
+    "appletv": 293,
+    "hulu": 861,
+    "disney": 1020,
+    "netflix": 1337,
+    "starz": 467,
+    "tubi": 1242,
+    "peacock": 662,
     "paramount": 681,
     "hbomax": 796
    }
